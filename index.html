@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homestay ERP v4.0 - Full Analytics</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js để vẽ biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+    <header class="bg-indigo-800 text-white shadow-lg p-4 sticky top-0 z-50 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <i class="fas fa-chart-pie text-2xl text-cyan-400"></i>
+            <h1 class="text-xl font-black uppercase tracking-tight">Homestay Manager Elite</h1>
+        </div>
+        <div id="current-time" class="bg-indigo-900 px-4 py-1 rounded-full text-xs font-mono border border-indigo-700"></div>
+    </header>
+
+    <nav class="bg-white shadow-sm flex sticky top-[60px] z-40 border-b">
+        <button onclick="switchTab('booking')" id="btn-booking" class="flex-1 py-4 text-center tab-active border-r"><i class="fas fa-calendar-plus mr-2"></i>ĐẶT PHÒNG</button>
+        <button onclick="switchTab('rooms')" id="btn-rooms" class="flex-1 py-4 text-center text-slate-500 border-r"><i class="fas fa-th-large mr-2"></i>SƠ ĐỒ PHÒNG</button>
+        <button onclick="switchTab('reports')" id="btn-reports" class="flex-1 py-4 text-center text-slate-500"><i class="fas fa-chart-line mr-2"></i>BÁO CÁO</button>
+    </nav>
+
+    <main class="container mx-auto p-4 lg:p-8">
+        <!-- SECTION 1: ĐẶT PHÒNG (NÂNG CẤP CHỌN PHÒNG & CHỐNG TRÙNG) -->
+        <section id="sec-booking" class="animate-fade-in">
+            <div class="max-w-3xl mx-auto bg-white p-8 rounded-3xl shadow-xl border">
+                <h2 class="text-2xl font-bold mb-6 text-indigo-700 flex justify-between">
+                    <span>Phiếu Đặt Phòng Mới</span>
+                    <span id="price-preview" class="text-sm font-normal text-slate-400 italic"></span>
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-2">
+                        <label class="label-title">Họ tên khách hàng</label>
+                        <input type="text" id="bk-name" class="input-field" placeholder="Nhập tên khách...">
+                    </div>
+                    <div>
+                        <label class="label-title">Số điện thoại</label>
+                        <input type="tel" id="bk-phone" class="input-field" placeholder="09xxx">
+                    </div>
+                    <div>
+                        <label class="label-title">Chọn phòng (R1 - R10)</label>
+                        <select id="bk-room-id" class="input-field bg-slate-50 font-bold text-indigo-600">
+                            <!-- JS render R1-R10 -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label-title">Ngày Check-in</label>
+                        <input type="date" id="bk-in" class="input-field">
+                    </div>
+                    <div>
+                        <label class="label-title">Ngày Check-out</label>
+                        <input type="date" id="bk-out" class="input-field">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="label-title">Nguồn khách</label>
+                        <select id="bk-source" class="input-field bg-slate-50">
+                            <option value="Facebook">Facebook</option>
+                            <option value="Zalo">Zalo</option>
+                            <option value="Booking.com">Booking.com</option>
+                            <option value="Khách quen">Khách quen</option>
+                        </select>
+                    </div>
+                    <button onclick="addBooking()" class="md:col-span-2 bg-indigo-600 text-white py-4 rounded-2xl font-bold text-lg hover:bg-indigo-700 shadow-lg active:scale-95 transition-all">
+                        XÁC NHẬN & KIỂM TRA LỊCH TRÙNG
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: SƠ ĐỒ PHÒNG -->
+        <section id="sec-rooms" class="hidden animate-fade-in">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-6" id="room-grid"></div>
+        </section>
+
+        <!-- SECTION 3: BÁO CÁO & BIỂU ĐỒ -->
+        <section id="sec-reports" class="hidden animate-fade-in space-y-8">
+            <!-- Analytics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="report-card p-6">
+                    <h3 class="font-bold mb-4 text-slate-600 uppercase text-xs">Tỉ lệ nguồn khách (%)</h3>
+                    <div class="h-[250px] flex justify-center">
+                        <canvas id="sourceChart"></canvas>
+                    </div>
+                </div>
+                <div class="report-card p-6">
+                    <h3 class="font-bold mb-4 text-slate-600 uppercase text-xs">Tỉ lệ lấp đầy phòng (%)</h3>
+                    <div class="h-[250px] flex justify-center">
+                        <canvas id="occupancyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-card overflow-hidden">
+                <div class="p-4 bg-slate-50 border-b flex justify-between items-center">
+                    <h3 class="font-bold text-slate-700">Danh sách khách lưu trú</h3>
+                    <select onchange="renderReports()" id="rpt-month-filter" class="border rounded px-3 py-1 bg-white text-sm outline-none"></select>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-500 uppercase text-[10px] font-bold">
+                            <tr>
+                                <th class="p-4">Khách hàng</th>
+                                <th>SĐT</th>
+                                <th>Phòng</th>
+                                <th>Check-in/Out</th>
+                                <th>Số đêm</th>
+                                <th>Nguồn</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rpt-main-body" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal (giữ nguyên cấu trúc) -->
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden">
+            <div class="p-5 border-b bg-slate-50 font-bold" id="m-title"></div>
+            <div class="p-6" id="m-body"></div>
+            <div class="p-4 border-t flex justify-end gap-3" id="m-footer"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

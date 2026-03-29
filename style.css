@@ -1,0 +1,188 @@
+/* --- 1. CẤU HÌNH CHUNG --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+    --primary-color: #4338ca;    /* Indigo 700 */
+    --primary-light: #eef2ff;   /* Indigo 50 */
+    --success-color: #10b981;   /* Emerald 500 */
+    --danger-color: #ef4444;    /* Red 500 */
+    --warning-color: #f59e0b;   /* Amber 500 */
+    --text-main: #1e293b;       /* Slate 800 */
+    --text-muted: #64748b;     /* Slate 500 */
+    --bg-body: #f8fafc;         /* Slate 50 */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.5;
+}
+
+/* --- 2. NAVIGATION & TABS --- */
+nav button {
+    transition: all 0.3s ease;
+    position: relative;
+    font-weight: 500;
+    font-size: 0.9rem;
+    letter-spacing: 0.025em;
+}
+
+.tab-active {
+    color: var(--primary-color) !important;
+    background-color: var(--primary-light);
+    font-weight: 700 !important;
+}
+
+.tab-active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background-color: var(--primary-color);
+}
+
+/* --- 3. FORM NHẬP LIỆU (BOOKING) --- */
+.input-field {
+    width: 100%;
+    border: 2px solid #e2e8f0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    outline: none;
+    transition: all 0.2s ease;
+    font-size: 0.95rem;
+    background-color: #fff;
+}
+
+.input-field:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.1);
+}
+
+.label-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: block;
+    letter-spacing: 0.05em;
+}
+
+/* --- 4. SƠ ĐỒ PHÒNG (ROOM CARDS) --- */
+.room-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #f1f5f9;
+}
+
+.room-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Trạng thái màu sắc border top của phòng */
+.room-card.border-emerald-500 { border-top: 8px solid var(--success-color); }
+.room-card.border-red-500 { border-top: 8px solid var(--danger-color); }
+.room-card.border-yellow-400 { border-top: 8px solid var(--warning-color); }
+
+.status-tag {
+    font-size: 0.6rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* --- 5. BÁO CÁO & BẢNG --- */
+.report-card {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+th {
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    background-color: #f8fafc;
+}
+
+td {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+tr:hover td {
+    background-color: #f1f5f9;
+}
+
+/* --- 6. MODAL SYSTEM --- */
+#modal-overlay {
+    animation: fadeInBg 0.3s ease;
+}
+
+@keyframes fadeInBg {
+    from { background-color: rgba(15, 23, 42, 0); }
+    to { background-color: rgba(15, 23, 42, 0.6); }
+}
+
+#modal-overlay > div {
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* --- 7. HIỆU ỨNG CHUYỂN TAB --- */
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* --- 8. ĐỒ THỊ (CHART CONTAINERS) --- */
+canvas {
+    max-width: 100% !important;
+}
+
+/* --- 9. RESPONSIVE (DI ĐỘNG) --- */
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .room-card {
+        padding: 12px;
+    }
+    
+    h1 {
+        font-size: 1.1rem;
+    }
+    
+    nav button {
+        font-size: 0.75rem;
+        padding: 12px 5px !important;
+    }
+}
